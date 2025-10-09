@@ -54,6 +54,59 @@ func putObject(client *s3.Client, bucket string, key string, body string) {
 	}
 }
 
+func Test_S3Reader_should_fail_when_the_s3_uri_is_invalid(t *testing.T) {
+	setup(t)
+
+	tests := []struct {
+		name     string
+		uri      string
+		expected string
+	}{
+		{
+			name:     "unsupported scheme http",
+			uri:      "http://test-bucket/path/to/key",
+			expected: "unsupported scheme: http. S3 uris are in the format s3://<bucket>/path/to/key",
+		},
+		{
+			name:     "unsupported scheme empty",
+			uri:      "test-bucket/path/to/key",
+			expected: "unsupported scheme: . S3 uris are in the format s3://<bucket>/path/to/key",
+		},
+		{
+			name:     "missing bucket empty host",
+			uri:      "s3://",
+			expected: "missing bucket in s3 uri. S3 uris are in the format s3://<bucket>/path/to/key",
+		},
+		{
+			name:     "missing bucket with path",
+			uri:      "s3:///path/to/key",
+			expected: "missing bucket in s3 uri. S3 uris are in the format s3://<bucket>/path/to/key",
+		},
+		{
+			name:     "missing key no slash",
+			uri:      "s3://test-bucket",
+			expected: "missing object key in s3 uri. S3 uris are in the format s3://<bucket>/path/to/key",
+		},
+		{
+			name:     "missing key trailing slash",
+			uri:      "s3://test-bucket/",
+			expected: "missing object key in s3 uri. S3 uris are in the format s3://<bucket>/path/to/key",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := reader.Read(tt.uri)
+			if err == nil {
+				t.Fatalf("Expected error, got nil")
+			}
+			if err.Error() != tt.expected {
+				t.Fatalf("Unexpected error.\nExpected: %q\nActual:   %q", tt.expected, err.Error())
+			}
+		})
+	}
+}
+
 func Test_S3Reader_should_fail_when_the_object_does_not_exist(t *testing.T) {
 	setup(t)
 

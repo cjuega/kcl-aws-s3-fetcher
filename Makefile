@@ -1,5 +1,11 @@
+.PHONY: lint
+lint:
+	@go vet ./...
+	@go fmt ./...
+	@go mod tidy
+
 .PHONY: test
-test: test_integration
+test: lint test_integration
 
 .PHONY: test_integration
 test_integration: start_infra
@@ -13,3 +19,7 @@ start_infra: stop_infra
 .PHONY: stop_infra
 stop_infra:
 	@docker compose -f test/docker-compose.integration.yml down --remove-orphans
+
+.PHONY: build
+build: lint
+	@go build -o kcl-aws-s3 ./cmd/main.go
