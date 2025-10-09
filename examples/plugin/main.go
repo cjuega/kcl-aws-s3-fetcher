@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 
+	_ "github.com/cjuega/kcl-aws-s3-fetcher/pkg/plugin"
 	"kcl-lang.io/kcl-go/pkg/kcl"
 )
 
@@ -15,5 +16,5 @@ const code = `
 import kcl_plugin.s3
 
 name = "kcl"
-file = s3.read("s3://my-bucket/my-object")
+file = s3.read("s3://my-bucket/path/to/my-object")
 `

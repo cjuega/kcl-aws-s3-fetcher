@@ -1,4 +1,4 @@
-package main
+package s3_plugin
 
 import (
 	"log"
@@ -7,7 +7,7 @@ import (
 	"kcl-lang.io/kcl-go/pkg/plugin"
 )
 
-func main() {
+func init() {
 	config := infrastructure.S3ConfigFromEnv()
 	client, err := infrastructure.NewS3Client(config)
 	if err != nil {

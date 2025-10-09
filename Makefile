@@ -22,4 +22,4 @@ stop_infra:
 
 .PHONY: build
 build: lint
-	@go build -o kcl-aws-s3 ./cmd/main.go
+	@go build -o kcl-aws-s3 ./pkg/plugin/api.go
